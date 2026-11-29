@@ -61,10 +61,12 @@ class Treinoscontroller {
           exercicio: dicExercicios[E['nome']]!,
           intervalo: E['intervalo'],
           repeticoes: E['repeticoes'],
+          serie: E['serie'],
         );
       }).toList();
 
       TreinoModel treino = TreinoModel(
+        treinoId: ObjectId(),
         itemTreino: itemsTreino,
         nome: bodyrequest['nomeTreino'],
         userId: ObjectId.parse(bodyrequest['userId']),
@@ -88,14 +90,17 @@ class Treinoscontroller {
 
   Future<Response> deleteTreino(Request request) async {
     try {
-      String? treinoid = request.url.queryParameters['treinoId'];
+      String? treinoId = request.url.queryParameters['treinoId'];
 
-      if (treinoid == null)
-        throw MissingParametersException("treinoId não foi inserido na URL");
+      if (treinoId == null) {
+        throw MissingParametersException(
+          "Nome do treino não foi inserido na URL",
+        );
+      }
 
       Map<String, dynamic> response = {
         'message': "Deleção executada com sucesso",
-        'id': await treinoservice.deleteTreino(treinoid),
+        'id': await treinoservice.deleteTreino(treinoId),
       };
 
       return Response.ok(jsonEncode(response));
@@ -140,10 +145,12 @@ class Treinoscontroller {
           exercicio: exerciciosPorNome[itemMap['nome'] as String]!,
           repeticoes: itemMap['repeticoes'] as int,
           intervalo: itemMap['intervalo'] as int,
+          serie: itemMap['serie'] as int,
         );
       }).toList();
 
       final treino = TreinoModel(
+        treinoId: ObjectId.parse(treinoId),
         nome: body['nomeTreino'] as String,
         userId: userId,
         itemTreino: itensTreino,

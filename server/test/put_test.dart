@@ -62,7 +62,7 @@ void main() {
           body: jsonEncode({
             'nomeTreino': 'Treino A',
             'exercicios': [
-              {'nome': 'Supino', 'repeticoes': 10, 'intervalo': 60},
+              {'nome': 'Supino', 'repeticoes': 10, 'intervalo': 60, 'serie': 3},
             ],
           }),
         ),
@@ -71,12 +71,14 @@ void main() {
       expect(response.statusCode, 200);
       expect(await response.readAsString(), contains('Treino A'));
       expect(service.updatedId, treinoId);
+      expect(service.updatedTreino?.treinoId.oid, treinoId);
       expect(service.updatedTreino?.nome, 'Treino A');
       expect(service.updatedTreino?.userId, service.userId);
       expect(service.updatedTreino?.itemTreino, hasLength(1));
       expect(service.updatedTreino?.itemTreino.single.exercicio.nome, 'Supino');
       expect(service.updatedTreino?.itemTreino.single.repeticoes, 10);
       expect(service.updatedTreino?.itemTreino.single.intervalo, 60);
+      expect(service.updatedTreino?.itemTreino.single.serie, 3);
     });
 
     test('retorna 400 quando o identificador do treino está ausente', () async {

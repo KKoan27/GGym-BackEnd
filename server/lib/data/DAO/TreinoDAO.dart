@@ -30,9 +30,10 @@ class TreinoDAO {
   }
 
   Future<String> treinoInsert(TreinoModel treino) async {
-    WriteResult result = await db
-        .collection('Treinos')
-        .insertOne(treino.toJson());
+    WriteResult result = await db.collection('Treinos').insertOne({
+      '_id': treino.treinoId,
+      ...treino.toJson(),
+    });
 
     if (result.hasWriteErrors)
       throw DataBaseException("Db Error : ${result.writeError!.errmsg}");
@@ -100,12 +101,14 @@ class TreinoDAO {
       var exerciciolinha = treinolinha['exercicios'] as List<dynamic>? ?? [];
 
       return TreinoModel(
+        treinoId: treinolinha['treinoId'] as ObjectId,
         nome: treinolinha['nomeTreino'],
         userId: treinolinha['userId'] as ObjectId,
         itemTreino: exerciciolinha.map((itemT) {
           return ItemTreino(
             repeticoes: itemT['repeticoes'],
             intervalo: itemT['intervalo'],
+            serie: itemT['serie'],
             exercicio: ExercicioModel(
               nome: itemT['nome'],
               musculosAlvo: List<String>.from(itemT['musculosAlvo'] ?? []),
