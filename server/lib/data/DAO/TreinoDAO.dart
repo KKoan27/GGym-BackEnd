@@ -101,7 +101,7 @@ class TreinoDAO {
       var exerciciolinha = treinolinha['exercicios'] as List<dynamic>? ?? [];
 
       return TreinoModel(
-        treinoId: treinolinha['treinoId'] as ObjectId,
+        treinoId: treinolinha['_id'] as ObjectId,
         nome: treinolinha['nomeTreino'],
         userId: treinolinha['userId'] as ObjectId,
         itemTreino: exerciciolinha.map((itemT) {

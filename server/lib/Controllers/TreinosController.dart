@@ -107,7 +107,7 @@ class Treinoscontroller {
     } on TreinoNotFoundException catch (e) {
       return Response.notFound(jsonEncode({"message": e.message}));
     } on MissingParametersException catch (e) {
-      return Response.badRequest(body: jsonEncode({'erro': e}));
+      return Response.badRequest(body: jsonEncode({'erro': e.message}));
     } catch (e) {
       return Response.badRequest(body: jsonEncode({'erro': e}));
     }
