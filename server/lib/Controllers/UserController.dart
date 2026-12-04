@@ -129,4 +129,15 @@ class UserController {
       return Response.badRequest(body: jsonEncode({'erro': e.toString()}));
     }
   }
+
+  Future<Response> sendTokenRecoveryPass(Request request) async {
+    String? userId = request.url.queryParameters['userId'];
+    if (userId == null) {
+      throw MissingParametersException(
+        ' userId não enviado no QueryParameters',
+      );
+    } else {
+      userservice.gerarTokenRecoveryPass(userId);
+    }
+  }
 }

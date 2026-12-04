@@ -1,4 +1,5 @@
 import 'package:bcrypt/bcrypt.dart';
+import 'package:brevo_api/brevo_api.dart';
 import 'package:mongo_dart/mongo_dart.dart';
 import 'package:server/Models/UserModel.dart';
 import 'package:server/data/DAO/UserDAO.dart';
@@ -46,5 +47,11 @@ class UserService {
     if (result.hasWriteErrors) {
       throw DataBaseException(result.writeError?.errmsg);
     }
+  }
+
+  String gerarTokenRecoveryPass(String userId) {
+    userdao.findByUserId(userId);
+
+    bool validarTokenRecoveryPass() {}
   }
 }

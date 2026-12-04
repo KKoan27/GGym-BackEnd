@@ -20,6 +20,7 @@ class Endpoint {
 
     roteadorPrincipal.post("/user/register", userctrl.Register);
     roteadorPrincipal.post("/user/auth", userctrl.Auth);
+    roteadorPrincipal.post("user/recoveryPassword", userctrl.)
 
     Router roteadorPrivado = Router();
 

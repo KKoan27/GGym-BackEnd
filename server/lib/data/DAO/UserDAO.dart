@@ -1,5 +1,6 @@
 import 'package:mongo_dart/mongo_dart.dart';
 import 'package:server/Models/UserModel.dart';
+import 'package:server/Utilitys/Exceptions.dart';
 
 class UserDAO {
   Db db;
@@ -58,6 +59,22 @@ class UserDAO {
   Future<UserModel?> findByEmail(String email) async {
     final result = await db.collection('Usuarios').findOne({'email': email});
     if (result == null) return null;
+
+    return UserModel(
+      id: result['_id'] as ObjectId,
+      email: result['email'],
+      nome: result['nome'],
+      senha: result['senha'],
+      altura: result['altura'],
+      peso: result['peso'],
+    );
+  }
+
+  Future<UserModel> findByUserId(String userId) async {
+    final result = await db.collection('Usuarios').findOne({
+      '_id': ObjectId.parse(userId),
+    });
+    if (result == null) throw UserNotFoundException();
 
     return UserModel(
       id: result['_id'] as ObjectId,
