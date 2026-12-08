@@ -1,6 +1,10 @@
+import 'dart:io';
+import 'dart:math';
 import 'package:bcrypt/bcrypt.dart';
+import 'package:brevo_api/brevo_api.dart';
 import 'package:mongo_dart/mongo_dart.dart';
 import 'package:server/Models/UserModel.dart';
+import 'package:server/Utilitys/custom_env.dart';
 import 'package:server/data/DAO/UserDAO.dart';
 import 'package:server/Utilitys/Exceptions.dart';
 
@@ -46,5 +50,39 @@ class UserService {
     if (result.hasWriteErrors) {
       throw DataBaseException(result.writeError?.errmsg);
     }
+  }
+
+  Future<void> gerarTokenRecoveryPass(String userId) async {
+    String brevokey =
+        Platform.environment['ApiBrevo'] ??
+        await Customenv.get<String>(key: 'ApiBrevo');
+
+    BrevoClient brevoClient = BrevoClient(apiKey: brevokey);
+    UserModel user = await userdao.findByUserId(userId);
+    Random random = Random.secure();
+    int token = 100000 + random.nextInt(900000);
+
+    await userdao.guardarToken(user, token);
+
+    // Envio do email ao usuario
+    await brevoClient.transactionalEmails.sendTransacEmail(
+      SendTransacEmailRequest(
+        templateId: 1,
+        params: {"token": token},
+        to: [SendTransacEmailRequestToItem(email: user.email!)],
+      ),
+    );
+  }
+
+  Future<bool> validarTokenRecoveryPass(int token, String userId) async {
+    Map<String, dynamic> tokenMap = await userdao.recuperarToken(userId, token);
+
+    DateTime expiresAt = tokenMap['expiresAt'] as DateTime;
+    DateTime now = DateTime.now();
+    if (!now.isBefore(expiresAt)) {
+      throw ExpiredTokenException();
+    }
+
+    return true;
   }
 }
