@@ -86,19 +86,6 @@ class UserDAO {
     );
   }
 
-  // TALVEZ NEM PRECISE
-
-  // Future<UserModel?> findByEmail(UserModel usuario) async {
-  //   var user = await db.collection('Usuarios').findOne(
-  //     {"email": usuario.email},
-  // );
-
-  // if(user == null){
-  //   return null;
-  // }
-  //   return UserModel(email: user['email'], nome: user['nome'], senha: user['senha']);
-  // }
-
   Future<WriteResult> UpdateUser(
     UserModel usuario,
     UserModel updateuser,
@@ -106,5 +93,32 @@ class UserDAO {
     return await db
         .collection('Usuarios')
         .updateOne({'_id': usuario.id}, {'\$set': updateuser.toSetting()});
+  }
+
+  Future<WriteResult> guardarToken(UserModel user, int token) async {
+    final result = await db.collection('RecoveryTokens').insertOne({
+      'userId': user.id,
+      'token': token,
+      'expiresAt': DateTime.now().toUtc().add(Duration(minutes: 15)),
+    });
+
+    if (result.hasWriteErrors) {
+      throw DataBaseException(result.errmsg);
+    }
+
+    return result;
+  }
+
+  Future<Map<String, dynamic>> recuperarToken(String userId, int token) async {
+    final result = await db.collection('RecoveryTokens').findOne({
+      'userId': ObjectId.parse(userId),
+      'token': token,
+    });
+
+    if (result == null) {
+      throw InvalidTokenException();
+    }
+
+    return result;
   }
 }

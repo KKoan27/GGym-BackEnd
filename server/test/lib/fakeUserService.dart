@@ -16,6 +16,14 @@ class FakeUserService extends UserService {
   UserModel? authRequest;
   Exception? authError;
   int authCalls = 0;
+  String? recoveryUserId;
+  Exception? recoveryError;
+  int recoveryCalls = 0;
+  String? validationUserId;
+  int? validationToken;
+  Exception? validationError;
+  bool validationResult = true;
+  int validationCalls = 0;
 
   @override
   Future<UserModel> Register(UserModel usuario) async {
@@ -43,5 +51,21 @@ class FakeUserService extends UserService {
   @override
   Future<void> UpdateSettings(UserModel settings) async {
     this.settings = settings;
+  }
+
+  @override
+  Future<void> gerarTokenRecoveryPass(String userId) async {
+    recoveryCalls++;
+    recoveryUserId = userId;
+    if (recoveryError != null) throw recoveryError!;
+  }
+
+  @override
+  Future<bool> validarTokenRecoveryPass(int token, String userId) async {
+    validationCalls++;
+    validationToken = token;
+    validationUserId = userId;
+    if (validationError != null) throw validationError!;
+    return validationResult;
   }
 }

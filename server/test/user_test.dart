@@ -180,4 +180,134 @@ void main() {
       expect(service.authCalls, 0);
     });
   });
+
+  group('POST /user/recoveryPassword', () {
+    test('envia código quando o userId é informado', () async {
+      final service = FakeUserService();
+      final controller = UserController(service);
+
+      final response = await controller.sendTokenRecoveryPass(
+        Request(
+          'POST',
+          Uri.parse('http://localhost/user/recoveryPassword?userId=user-123'),
+        ),
+      );
+
+      expect(response.statusCode, 200);
+      expect(service.recoveryCalls, 1);
+      expect(service.recoveryUserId, 'user-123');
+    });
+
+    test('retorna 400 quando userId não é informado', () async {
+      final service = FakeUserService();
+      final controller = UserController(service);
+
+      final response = await controller.sendTokenRecoveryPass(
+        Request('POST', Uri.parse('http://localhost/user/recoveryPassword')),
+      );
+
+      expect(response.statusCode, 400);
+      expect(service.recoveryCalls, 0);
+    });
+
+    test('mapeia falha de persistência para 502', () async {
+      final service = FakeUserService()
+        ..recoveryError = DataBaseException('detalhe interno');
+      final controller = UserController(service);
+
+      final response = await controller.sendTokenRecoveryPass(
+        Request(
+          'POST',
+          Uri.parse('http://localhost/user/recoveryPassword?userId=user-123'),
+        ),
+      );
+
+      expect(response.statusCode, 502);
+      expect(await response.readAsString(), isNot(contains('detalhe interno')));
+    });
+  });
+
+  group('POST /user/validateRecoveryToken', () {
+    test('valida o código usando userId e token do JSON', () async {
+      final service = FakeUserService();
+      final controller = UserController(service);
+
+      final response = await controller.ValidationTokenRecoveryPass(
+        Request(
+          'POST',
+          Uri.parse('http://localhost/user/validateRecoveryToken'),
+          body: jsonEncode({'userId': 'user-123', 'token': 123456}),
+        ),
+      );
+
+      expect(response.statusCode, 200);
+      expect(service.validationCalls, 1);
+      expect(service.validationUserId, 'user-123');
+      expect(service.validationToken, 123456);
+      final body =
+          jsonDecode(await response.readAsString()) as Map<String, dynamic>;
+      expect(body['valid'], isTrue);
+    });
+
+    test(
+      'retorna 400 quando faltam dados ou o token não tem 6 dígitos',
+      () async {
+        final service = FakeUserService();
+        final controller = UserController(service);
+
+        final missingDataResponse =
+            await controller.ValidationTokenRecoveryPass(
+              Request(
+                'POST',
+                Uri.parse('http://localhost/user/validateRecoveryToken'),
+                body: jsonEncode({'userId': 'user-123'}),
+              ),
+            );
+        final invalidFormatResponse =
+            await controller.ValidationTokenRecoveryPass(
+              Request(
+                'POST',
+                Uri.parse('http://localhost/user/validateRecoveryToken'),
+                body: jsonEncode({'userId': 'user-123', 'token': 12345}),
+              ),
+            );
+
+        expect(missingDataResponse.statusCode, 400);
+        expect(invalidFormatResponse.statusCode, 400);
+        expect(service.validationCalls, 0);
+      },
+    );
+
+    test('retorna 401 para código inválido', () async {
+      final service = FakeUserService()
+        ..validationError = InvalidTokenException();
+      final controller = UserController(service);
+
+      final response = await controller.ValidationTokenRecoveryPass(
+        Request(
+          'POST',
+          Uri.parse('http://localhost/user/validateRecoveryToken'),
+          body: jsonEncode({'userId': 'user-123', 'token': 123456}),
+        ),
+      );
+
+      expect(response.statusCode, 401);
+    });
+
+    test('retorna 410 para código expirado', () async {
+      final service = FakeUserService()
+        ..validationError = ExpiredTokenException();
+      final controller = UserController(service);
+
+      final response = await controller.ValidationTokenRecoveryPass(
+        Request(
+          'POST',
+          Uri.parse('http://localhost/user/validateRecoveryToken'),
+          body: jsonEncode({'userId': 'user-123', 'token': 123456}),
+        ),
+      );
+
+      expect(response.statusCode, 410);
+    });
+  });
 }

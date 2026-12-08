@@ -131,13 +131,95 @@ class UserController {
   }
 
   Future<Response> sendTokenRecoveryPass(Request request) async {
-    String? userId = request.url.queryParameters['userId'];
-    if (userId == null) {
-      throw MissingParametersException(
-        ' userId não enviado no QueryParameters',
+    try {
+      final userId = request.url.queryParameters['userId'];
+      if (userId == null || userId.isEmpty) {
+        throw MissingParametersException(
+          'userId não enviado nos parâmetros da URL',
+        );
+      }
+
+      await userservice.gerarTokenRecoveryPass(userId);
+      return Response.ok(jsonEncode({'message': 'Código enviado ao email!'}));
+    } on MissingParametersException catch (e) {
+      return Response.badRequest(body: jsonEncode({'error': e.message}));
+    } on FormatException catch (e) {
+      return Response.badRequest(body: jsonEncode({'error': e.message}));
+    } on UserNotFoundException catch (e) {
+      return Response.notFound(jsonEncode({'error': e.message}));
+    } on DataBaseException {
+      return Response(
+        502,
+        body: jsonEncode({
+          'error': 'Falha ao armazenar o código de recuperação',
+        }),
       );
-    } else {
-      userservice.gerarTokenRecoveryPass(userId);
+    } on MongoDartError catch (e, s) {
+      print('Erro ao acessar o banco ao gerar código de recuperação: $e\n$s');
+      return Response(
+        502,
+        body: jsonEncode({
+          'error': 'Falha ao armazenar o código de recuperação',
+        }),
+      );
+    } catch (e, s) {
+      print('Erro ao enviar código de recuperação: $e\n$s');
+      return Response.internalServerError(
+        body: jsonEncode({'error': 'Não foi possível enviar o código'}),
+      );
+    }
+  }
+
+  Future<Response> ValidationTokenRecoveryPass(Request request) async {
+    try {
+      final body = await returnjson(request);
+      if (body == null ||
+          body['userId'] is! String ||
+          (body['userId'] as String).isEmpty ||
+          body['token'] is! int) {
+        throw MissingParametersException('userId e token são obrigatórios');
+      }
+
+      final token = body['token'] as int;
+      if (token < 100000 || token > 999999) {
+        throw MissingParametersException('O token deve ter 6 dígitos');
+      }
+
+      final isValid = await userservice.validarTokenRecoveryPass(
+        token,
+        body['userId'] as String,
+      );
+      return Response.ok(
+        jsonEncode({'valid': isValid, 'message': 'Token validado com sucesso'}),
+      );
+    } on MissingParametersException catch (e) {
+      return Response.badRequest(body: jsonEncode({'error': e.message}));
+    } on FormatException catch (e) {
+      return Response.badRequest(body: jsonEncode({'error': e.message}));
+    } on InvalidTokenException catch (e) {
+      return Response.unauthorized(jsonEncode({'error': e.message}));
+    } on ExpiredTokenException catch (e) {
+      return Response(410, body: jsonEncode({'error': e.message}));
+    } on DataBaseException {
+      return Response(
+        502,
+        body: jsonEncode({
+          'error': 'Falha ao consultar o código de recuperação',
+        }),
+      );
+    } on MongoDartError catch (e, s) {
+      print('Erro ao acessar o banco ao validar código de recuperação: $e\n$s');
+      return Response(
+        502,
+        body: jsonEncode({
+          'error': 'Falha ao consultar o código de recuperação',
+        }),
+      );
+    } catch (e, s) {
+      print('Erro ao validar código de recuperação: $e\n$s');
+      return Response.internalServerError(
+        body: jsonEncode({'error': 'Não foi possível validar o código'}),
+      );
     }
   }
 }
