@@ -121,4 +121,37 @@ class UserDAO {
 
     return result;
   }
+
+  Future<void> consumirTokenRecovery(String userId, int token) async {
+    final result = await db.collection('RecoveryTokens').deleteOne({
+      'userId': ObjectId.parse(userId),
+      'token': token,
+      'expiresAt': {'\$gt': DateTime.now().toUtc()},
+    });
+
+    if (result.hasWriteErrors) {
+      throw DataBaseException(result.errmsg);
+    }
+    if (result.nRemoved == 0) {
+      throw InvalidTokenException();
+    }
+  }
+
+  Future<void> updatePassword(String userId, String hashedPassword) async {
+    final result = await db
+        .collection('Usuarios')
+        .updateOne(
+          {'_id': ObjectId.parse(userId)},
+          {
+            '\$set': {'senha': hashedPassword},
+          },
+        );
+
+    if (result.hasWriteErrors) {
+      throw DataBaseException(result.writeError?.errmsg);
+    }
+    if (result.nMatched == 0) {
+      throw UserNotFoundException();
+    }
+  }
 }

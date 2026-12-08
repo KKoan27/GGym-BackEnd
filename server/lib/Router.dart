@@ -24,7 +24,7 @@ class Endpoint {
       "/user/recoveryPassword",
       userctrl.sendTokenRecoveryPass,
     );
-    roteadorPrincipal.post(
+    roteadorPrincipal.put(
       "/user/validateRecoveryToken",
       userctrl.ValidationTokenRecoveryPass,
     );

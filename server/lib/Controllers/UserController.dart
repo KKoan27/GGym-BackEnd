@@ -172,12 +172,17 @@ class UserController {
 
   Future<Response> ValidationTokenRecoveryPass(Request request) async {
     try {
+      final userId = request.url.queryParameters['userId'];
+      if (userId == null || userId.isEmpty) {
+        throw MissingParametersException('userId é obrigatório na URL');
+      }
+
       final body = await returnjson(request);
       if (body == null ||
-          body['userId'] is! String ||
-          (body['userId'] as String).isEmpty ||
-          body['token'] is! int) {
-        throw MissingParametersException('userId e token são obrigatórios');
+          body['token'] is! int ||
+          body['newPass'] is! String ||
+          (body['newPass'] as String).isEmpty) {
+        throw MissingParametersException('token e newPass são obrigatórios');
       }
 
       final token = body['token'] as int;
@@ -187,10 +192,14 @@ class UserController {
 
       final isValid = await userservice.validarTokenRecoveryPass(
         token,
-        body['userId'] as String,
+        userId,
+        body['newPass'] as String,
       );
       return Response.ok(
-        jsonEncode({'valid': isValid, 'message': 'Token validado com sucesso'}),
+        jsonEncode({
+          'success': isValid,
+          'message': 'Senha alterada com sucesso',
+        }),
       );
     } on MissingParametersException catch (e) {
       return Response.badRequest(body: jsonEncode({'error': e.message}));
@@ -200,6 +209,8 @@ class UserController {
       return Response.unauthorized(jsonEncode({'error': e.message}));
     } on ExpiredTokenException catch (e) {
       return Response(410, body: jsonEncode({'error': e.message}));
+    } on UserNotFoundException catch (e) {
+      return Response.notFound(jsonEncode({'error': e.message}));
     } on DataBaseException {
       return Response(
         502,

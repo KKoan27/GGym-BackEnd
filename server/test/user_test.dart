@@ -227,16 +227,18 @@ void main() {
     });
   });
 
-  group('POST /user/validateRecoveryToken', () {
-    test('valida o código usando userId e token do JSON', () async {
+  group('PUT /user/validateRecoveryToken', () {
+    test('troca senha usando userId da URL e token/newPass do JSON', () async {
       final service = FakeUserService();
       final controller = UserController(service);
 
       final response = await controller.ValidationTokenRecoveryPass(
         Request(
-          'POST',
-          Uri.parse('http://localhost/user/validateRecoveryToken'),
-          body: jsonEncode({'userId': 'user-123', 'token': 123456}),
+          'PUT',
+          Uri.parse(
+            'http://localhost/user/validateRecoveryToken?userId=user-123',
+          ),
+          body: jsonEncode({'token': 123456, 'newPass': 'nova-senha-segura'}),
         ),
       );
 
@@ -244,35 +246,56 @@ void main() {
       expect(service.validationCalls, 1);
       expect(service.validationUserId, 'user-123');
       expect(service.validationToken, 123456);
+      expect(service.validationNewPass, 'nova-senha-segura');
       final body =
           jsonDecode(await response.readAsString()) as Map<String, dynamic>;
-      expect(body['valid'], isTrue);
+      expect(body['success'], isTrue);
+      expect(body['message'], 'Senha alterada com sucesso');
     });
 
     test(
-      'retorna 400 quando faltam dados ou o token não tem 6 dígitos',
+      'retorna 400 quando faltam dados/query ou o token não tem 6 dígitos',
       () async {
         final service = FakeUserService();
         final controller = UserController(service);
 
-        final missingDataResponse =
+        final missingQueryResponse =
             await controller.ValidationTokenRecoveryPass(
               Request(
-                'POST',
+                'PUT',
                 Uri.parse('http://localhost/user/validateRecoveryToken'),
-                body: jsonEncode({'userId': 'user-123'}),
+                body: jsonEncode({
+                  'token': 123456,
+                  'newPass': 'nova-senha-segura',
+                }),
+              ),
+            );
+        final missingBodyDataResponse =
+            await controller.ValidationTokenRecoveryPass(
+              Request(
+                'PUT',
+                Uri.parse(
+                  'http://localhost/user/validateRecoveryToken?userId=user-123',
+                ),
+                body: jsonEncode({'token': 123456}),
               ),
             );
         final invalidFormatResponse =
             await controller.ValidationTokenRecoveryPass(
               Request(
-                'POST',
-                Uri.parse('http://localhost/user/validateRecoveryToken'),
-                body: jsonEncode({'userId': 'user-123', 'token': 12345}),
+                'PUT',
+                Uri.parse(
+                  'http://localhost/user/validateRecoveryToken?userId=user-123',
+                ),
+                body: jsonEncode({
+                  'token': 12345,
+                  'newPass': 'nova-senha-segura',
+                }),
               ),
             );
 
-        expect(missingDataResponse.statusCode, 400);
+        expect(missingQueryResponse.statusCode, 400);
+        expect(missingBodyDataResponse.statusCode, 400);
         expect(invalidFormatResponse.statusCode, 400);
         expect(service.validationCalls, 0);
       },
@@ -285,9 +308,11 @@ void main() {
 
       final response = await controller.ValidationTokenRecoveryPass(
         Request(
-          'POST',
-          Uri.parse('http://localhost/user/validateRecoveryToken'),
-          body: jsonEncode({'userId': 'user-123', 'token': 123456}),
+          'PUT',
+          Uri.parse(
+            'http://localhost/user/validateRecoveryToken?userId=user-123',
+          ),
+          body: jsonEncode({'token': 123456, 'newPass': 'nova-senha-segura'}),
         ),
       );
 
@@ -301,9 +326,11 @@ void main() {
 
       final response = await controller.ValidationTokenRecoveryPass(
         Request(
-          'POST',
-          Uri.parse('http://localhost/user/validateRecoveryToken'),
-          body: jsonEncode({'userId': 'user-123', 'token': 123456}),
+          'PUT',
+          Uri.parse(
+            'http://localhost/user/validateRecoveryToken?userId=user-123',
+          ),
+          body: jsonEncode({'token': 123456, 'newPass': 'nova-senha-segura'}),
         ),
       );
 

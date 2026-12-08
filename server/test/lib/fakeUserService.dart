@@ -21,6 +21,7 @@ class FakeUserService extends UserService {
   int recoveryCalls = 0;
   String? validationUserId;
   int? validationToken;
+  String? validationNewPass;
   Exception? validationError;
   bool validationResult = true;
   int validationCalls = 0;
@@ -61,10 +62,15 @@ class FakeUserService extends UserService {
   }
 
   @override
-  Future<bool> validarTokenRecoveryPass(int token, String userId) async {
+  Future<bool> validarTokenRecoveryPass(
+    int token,
+    String userId,
+    String newPass,
+  ) async {
     validationCalls++;
     validationToken = token;
     validationUserId = userId;
+    validationNewPass = newPass;
     if (validationError != null) throw validationError!;
     return validationResult;
   }

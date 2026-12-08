@@ -74,7 +74,11 @@ class UserService {
     );
   }
 
-  Future<bool> validarTokenRecoveryPass(int token, String userId) async {
+  Future<bool> validarTokenRecoveryPass(
+    int token,
+    String userId,
+    String newPass,
+  ) async {
     Map<String, dynamic> tokenMap = await userdao.recuperarToken(userId, token);
 
     DateTime expiresAt = tokenMap['expiresAt'] as DateTime;
@@ -82,6 +86,10 @@ class UserService {
     if (!now.isBefore(expiresAt)) {
       throw ExpiredTokenException();
     }
+
+    final hashedPassword = BCrypt.hashpw(newPass, BCrypt.gensalt());
+    await userdao.consumirTokenRecovery(userId, token);
+    await userdao.updatePassword(userId, hashedPassword);
 
     return true;
   }
