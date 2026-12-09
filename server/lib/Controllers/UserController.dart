@@ -147,6 +147,8 @@ class UserController {
       return Response.badRequest(body: jsonEncode({'error': e.message}));
     } on UserNotFoundException catch (e) {
       return Response.notFound(jsonEncode({'error': e.message}));
+    } on ArgumentError catch (e) {
+      return Response.badRequest(body: jsonEncode({'error': e.message}));
     } on DataBaseException {
       return Response(
         502,
@@ -170,7 +172,7 @@ class UserController {
     }
   }
 
-  Future<Response> ValidationTokenRecoveryPass(Request request) async {
+  Future<Response> validationTokenRecoveryPass(Request request) async {
     try {
       final userId = request.url.queryParameters['userId'];
       if (userId == null || userId.isEmpty) {
