@@ -1,11 +1,9 @@
-import 'dart:io';
-
 class ExercicioModel {
   String _nome;
   final List<String> _musculosAlvo;
   final String _descricao;
-  String _execucao;
-  List<String?>? _dicas;
+  final String _execucao;
+  final List<String?>? _dicas;
 
   ExercicioModel({
     required String nome,

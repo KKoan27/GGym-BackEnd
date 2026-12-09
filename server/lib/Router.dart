@@ -26,7 +26,7 @@ class Endpoint {
     );
     roteadorPrincipal.put(
       "/user/validateRecoveryToken",
-      userctrl.ValidationTokenRecoveryPass,
+      userctrl.validationTokenRecoveryPass,
     );
 
     Router roteadorPrivado = Router();

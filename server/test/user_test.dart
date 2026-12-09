@@ -232,7 +232,7 @@ void main() {
       final service = FakeUserService();
       final controller = UserController(service);
 
-      final response = await controller.ValidationTokenRecoveryPass(
+      final response = await controller.validationTokenRecoveryPass(
         Request(
           'PUT',
           Uri.parse(
@@ -259,8 +259,8 @@ void main() {
         final service = FakeUserService();
         final controller = UserController(service);
 
-        final missingQueryResponse =
-            await controller.ValidationTokenRecoveryPass(
+        final missingQueryResponse = await controller
+            .validationTokenRecoveryPass(
               Request(
                 'PUT',
                 Uri.parse('http://localhost/user/validateRecoveryToken'),
@@ -270,8 +270,8 @@ void main() {
                 }),
               ),
             );
-        final missingBodyDataResponse =
-            await controller.ValidationTokenRecoveryPass(
+        final missingBodyDataResponse = await controller
+            .validationTokenRecoveryPass(
               Request(
                 'PUT',
                 Uri.parse(
@@ -280,8 +280,8 @@ void main() {
                 body: jsonEncode({'token': 123456}),
               ),
             );
-        final invalidFormatResponse =
-            await controller.ValidationTokenRecoveryPass(
+        final invalidFormatResponse = await controller
+            .validationTokenRecoveryPass(
               Request(
                 'PUT',
                 Uri.parse(
@@ -306,7 +306,7 @@ void main() {
         ..validationError = InvalidTokenException();
       final controller = UserController(service);
 
-      final response = await controller.ValidationTokenRecoveryPass(
+      final response = await controller.validationTokenRecoveryPass(
         Request(
           'PUT',
           Uri.parse(
@@ -324,7 +324,7 @@ void main() {
         ..validationError = ExpiredTokenException();
       final controller = UserController(service);
 
-      final response = await controller.ValidationTokenRecoveryPass(
+      final response = await controller.validationTokenRecoveryPass(
         Request(
           'PUT',
           Uri.parse(
