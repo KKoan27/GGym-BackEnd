@@ -98,7 +98,7 @@ class UserDAO {
   Future<WriteResult> guardarToken(UserModel user, int token) async {
     final result = await db.collection('RecoveryTokens').insertOne({
       'userId': user.id,
-      'token': token,
+      'token': token.toString(),
       'expiresAt': DateTime.now().toUtc().add(Duration(minutes: 15)),
     });
 
@@ -112,7 +112,7 @@ class UserDAO {
   Future<Map<String, dynamic>> recuperarToken(String userId, int token) async {
     final result = await db.collection('RecoveryTokens').findOne({
       'userId': ObjectId.parse(userId),
-      'token': token,
+      'token': token.toString(),
     });
 
     if (result == null) {
@@ -125,8 +125,7 @@ class UserDAO {
   Future<void> consumirTokenRecovery(String userId, int token) async {
     final result = await db.collection('RecoveryTokens').deleteOne({
       'userId': ObjectId.parse(userId),
-      'token': token,
-      'expiresAt': {'\$gt': DateTime.now().toUtc()},
+      'token': token.toString(),
     });
 
     if (result.hasWriteErrors) {
