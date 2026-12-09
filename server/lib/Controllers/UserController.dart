@@ -213,6 +213,8 @@ class UserController {
       return Response(410, body: jsonEncode({'error': e.message}));
     } on UserNotFoundException catch (e) {
       return Response.notFound(jsonEncode({'error': e.message}));
+    } on ArgumentError catch (e) {
+      return Response.badRequest(body: jsonEncode({'error': e.message}));
     } on DataBaseException {
       return Response(
         502,
