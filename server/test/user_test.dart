@@ -190,7 +190,7 @@ void main() {
         Request(
           'POST',
           Uri.parse(
-            'http://localhost/user/recoveryPassword?userEmail=ana@example.com',
+            'http://localhost/user/recoveryPassword?userEmail=ana%40example.com',
           ),
         ),
       );
@@ -240,7 +240,7 @@ void main() {
         Request(
           'PUT',
           Uri.parse(
-            'http://localhost/user/validateRecoveryToken?userEmail=ana@example.com',
+            'http://localhost/user/validateRecoveryToken?userEmail=ana%40example.com',
           ),
           body: jsonEncode({'token': 123456, 'newPass': 'nova-senha-segura'}),
         ),

@@ -141,13 +141,22 @@ class UserController {
 
       await userservice.gerarTokenRecoveryPass(userEmail);
       return Response.ok(jsonEncode({'message': 'Código enviado ao email!'}));
-    } on MissingParametersException catch (e) {
+    } on MissingParametersException catch (e, s) {
+      print(
+        'Parâmetro ausente ao enviar código de recuperação: ${e.message}\n$s',
+      );
       return Response.badRequest(body: jsonEncode({'error': e.message}));
-    } on FormatException catch (e) {
+    } on FormatException catch (e, s) {
+      print(
+        'Formato inválido ao enviar código de recuperação: ${e.message}\n$s',
+      );
       return Response.badRequest(body: jsonEncode({'error': e.message}));
     } on UserNotFoundException catch (e) {
       return Response.notFound(jsonEncode({'error': e.message}));
-    } on ArgumentError catch (e) {
+    } on ArgumentError catch (e, s) {
+      print(
+        'Argumento inválido ao enviar código de recuperação: ${e.message}\n$s',
+      );
       return Response.badRequest(body: jsonEncode({'error': e.message}));
     } on DataBaseException catch (e, s) {
       print('Erro ao armazenar código de recuperação: ${e.message}\n$s');
