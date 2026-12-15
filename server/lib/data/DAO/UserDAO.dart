@@ -56,9 +56,9 @@ class UserDAO {
     // Criamos um mapa para o $or (Email ou Nome)
   }
 
-  Future<UserModel?> findByEmail(String email) async {
+  Future<UserModel> findByEmail(String email) async {
     final result = await db.collection('Usuarios').findOne({'email': email});
-    if (result == null) return null;
+    if (result == null) throw UserNotFoundException();
 
     return UserModel(
       id: result['_id'] as ObjectId,
@@ -98,7 +98,7 @@ class UserDAO {
   Future<WriteResult> guardarToken(UserModel user, int token) async {
     final result = await db.collection('RecoveryTokens').insertOne({
       'userId': user.id,
-      'token': token,
+      'token': token.toString(),
       'expiresAt': DateTime.now().toUtc().add(Duration(minutes: 15)),
     });
 
@@ -112,7 +112,7 @@ class UserDAO {
   Future<Map<String, dynamic>> recuperarToken(String userId, int token) async {
     final result = await db.collection('RecoveryTokens').findOne({
       'userId': ObjectId.parse(userId),
-      'token': token,
+      'token': token.toString(),
     });
 
     if (result == null) {
@@ -120,5 +120,37 @@ class UserDAO {
     }
 
     return result;
+  }
+
+  Future<void> consumirTokenRecovery(String userId, int token) async {
+    final result = await db.collection('RecoveryTokens').deleteOne({
+      'userId': ObjectId.parse(userId),
+      'token': token.toString(),
+    });
+
+    if (result.hasWriteErrors) {
+      throw DataBaseException(result.errmsg);
+    }
+    if (result.nRemoved == 0) {
+      throw InvalidTokenException();
+    }
+  }
+
+  Future<void> updatePassword(String userId, String hashedPassword) async {
+    final result = await db
+        .collection('Usuarios')
+        .updateOne(
+          {'_id': ObjectId.parse(userId)},
+          {
+            '\$set': {'senha': hashedPassword},
+          },
+        );
+
+    if (result.hasWriteErrors) {
+      throw DataBaseException(result.writeError?.errmsg);
+    }
+    if (result.nMatched == 0) {
+      throw UserNotFoundException();
+    }
   }
 }

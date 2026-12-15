@@ -1,7 +1,6 @@
 import 'package:mongo_dart/mongo_dart.dart';
 
 import 'ExercicioModel.dart';
-import 'UserModel.dart';
 
 class TreinoModel {
   final ObjectId _treinoId;

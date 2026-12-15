@@ -16,11 +16,12 @@ class FakeUserService extends UserService {
   UserModel? authRequest;
   Exception? authError;
   int authCalls = 0;
-  String? recoveryUserId;
+  String? recoveryUserEmail;
   Exception? recoveryError;
   int recoveryCalls = 0;
-  String? validationUserId;
+  String? validationUserEmail;
   int? validationToken;
+  String? validationNewPass;
   Exception? validationError;
   bool validationResult = true;
   int validationCalls = 0;
@@ -54,17 +55,22 @@ class FakeUserService extends UserService {
   }
 
   @override
-  Future<void> gerarTokenRecoveryPass(String userId) async {
+  Future<void> gerarTokenRecoveryPass(String userEmail) async {
     recoveryCalls++;
-    recoveryUserId = userId;
+    recoveryUserEmail = userEmail;
     if (recoveryError != null) throw recoveryError!;
   }
 
   @override
-  Future<bool> validarTokenRecoveryPass(int token, String userId) async {
+  Future<bool> validarTokenRecoveryPass(
+    int token,
+    String userEmail,
+    String newPass,
+  ) async {
     validationCalls++;
     validationToken = token;
-    validationUserId = userId;
+    validationUserEmail = userEmail;
+    validationNewPass = newPass;
     if (validationError != null) throw validationError!;
     return validationResult;
   }

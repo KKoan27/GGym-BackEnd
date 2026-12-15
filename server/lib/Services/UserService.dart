@@ -52,13 +52,13 @@ class UserService {
     }
   }
 
-  Future<void> gerarTokenRecoveryPass(String userId) async {
+  Future<void> gerarTokenRecoveryPass(String userEmail) async {
     String brevokey =
         Platform.environment['ApiBrevo'] ??
         await Customenv.get<String>(key: 'ApiBrevo');
 
     BrevoClient brevoClient = BrevoClient(apiKey: brevokey);
-    UserModel user = await userdao.findByUserId(userId);
+    UserModel user = await userdao.findByEmail(userEmail);
     Random random = Random.secure();
     int token = 100000 + random.nextInt(900000);
 
@@ -74,7 +74,13 @@ class UserService {
     );
   }
 
-  Future<bool> validarTokenRecoveryPass(int token, String userId) async {
+  Future<bool> validarTokenRecoveryPass(
+    int token,
+    String userEmail,
+    String newPass,
+  ) async {
+    final user = await userdao.findByEmail(userEmail);
+    final userId = user.id!.oid;
     Map<String, dynamic> tokenMap = await userdao.recuperarToken(userId, token);
 
     DateTime expiresAt = tokenMap['expiresAt'] as DateTime;
@@ -82,6 +88,10 @@ class UserService {
     if (!now.isBefore(expiresAt)) {
       throw ExpiredTokenException();
     }
+
+    final hashedPassword = BCrypt.hashpw(newPass, BCrypt.gensalt());
+    await userdao.consumirTokenRecovery(userId, token);
+    await userdao.updatePassword(userId, hashedPassword);
 
     return true;
   }

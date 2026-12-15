@@ -1,7 +1,6 @@
 import 'package:server/Services/ExercicioService.dart';
 import 'package:shelf/shelf.dart';
 import 'dart:convert';
-import 'package:server/Models/ExercicioModel.dart';
 
 class Exerciciocontroller {
   ExercicioService exercicioservice;

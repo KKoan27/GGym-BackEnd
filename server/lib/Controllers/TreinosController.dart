@@ -23,7 +23,7 @@ class Treinoscontroller {
       );
 
       return Response.ok(jsonEncode(listatreinoresponse));
-    } on TreinoNotFoundException catch (e) {
+    } on TreinoNotFoundException catch (_) {
       return Response.ok("Usuario não tem treino cadastrado");
     } on MissingParametersException catch (e) {
       return Response.badRequest(body: jsonEncode({'erro': e.message}));
