@@ -132,14 +132,14 @@ class UserController {
 
   Future<Response> sendTokenRecoveryPass(Request request) async {
     try {
-      final userId = request.url.queryParameters['userId'];
-      if (userId == null || userId.isEmpty) {
+      final userEmail = request.url.queryParameters['userEmail'];
+      if (userEmail == null || userEmail.isEmpty) {
         throw MissingParametersException(
-          'userId não enviado nos parâmetros da URL',
+          'userEmail não enviado nos parâmetros da URL',
         );
       }
 
-      await userservice.gerarTokenRecoveryPass(userId);
+      await userservice.gerarTokenRecoveryPass(userEmail);
       return Response.ok(jsonEncode({'message': 'Código enviado ao email!'}));
     } on MissingParametersException catch (e) {
       return Response.badRequest(body: jsonEncode({'error': e.message}));
@@ -149,7 +149,8 @@ class UserController {
       return Response.notFound(jsonEncode({'error': e.message}));
     } on ArgumentError catch (e) {
       return Response.badRequest(body: jsonEncode({'error': e.message}));
-    } on DataBaseException {
+    } on DataBaseException catch (e, s) {
+      print('Erro ao armazenar código de recuperação: ${e.message}\n$s');
       return Response(
         502,
         body: jsonEncode({
@@ -174,9 +175,9 @@ class UserController {
 
   Future<Response> validationTokenRecoveryPass(Request request) async {
     try {
-      final userId = request.url.queryParameters['userId'];
-      if (userId == null || userId.isEmpty) {
-        throw MissingParametersException('userId é obrigatório na URL');
+      final userEmail = request.url.queryParameters['userEmail'];
+      if (userEmail == null || userEmail.isEmpty) {
+        throw MissingParametersException('userEmail é obrigatório na URL');
       }
 
       final body = await returnjson(request);
@@ -194,7 +195,7 @@ class UserController {
 
       final isValid = await userservice.validarTokenRecoveryPass(
         token,
-        userId,
+        userEmail,
         body['newPass'] as String,
       );
       return Response.ok(

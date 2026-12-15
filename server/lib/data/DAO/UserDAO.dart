@@ -56,9 +56,9 @@ class UserDAO {
     // Criamos um mapa para o $or (Email ou Nome)
   }
 
-  Future<UserModel?> findByEmail(String email) async {
+  Future<UserModel> findByEmail(String email) async {
     final result = await db.collection('Usuarios').findOne({'email': email});
-    if (result == null) return null;
+    if (result == null) throw UserNotFoundException();
 
     return UserModel(
       id: result['_id'] as ObjectId,

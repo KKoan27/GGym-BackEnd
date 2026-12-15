@@ -182,23 +182,25 @@ void main() {
   });
 
   group('POST /user/recoveryPassword', () {
-    test('envia código quando o userId é informado', () async {
+    test('envia código quando o userEmail é informado', () async {
       final service = FakeUserService();
       final controller = UserController(service);
 
       final response = await controller.sendTokenRecoveryPass(
         Request(
           'POST',
-          Uri.parse('http://localhost/user/recoveryPassword?userId=user-123'),
+          Uri.parse(
+            'http://localhost/user/recoveryPassword?userEmail=ana@example.com',
+          ),
         ),
       );
 
       expect(response.statusCode, 200);
       expect(service.recoveryCalls, 1);
-      expect(service.recoveryUserId, 'user-123');
+      expect(service.recoveryUserEmail, 'ana@example.com');
     });
 
-    test('retorna 400 quando userId não é informado', () async {
+    test('retorna 400 quando userEmail não é informado', () async {
       final service = FakeUserService();
       final controller = UserController(service);
 
@@ -218,7 +220,9 @@ void main() {
       final response = await controller.sendTokenRecoveryPass(
         Request(
           'POST',
-          Uri.parse('http://localhost/user/recoveryPassword?userId=user-123'),
+          Uri.parse(
+            'http://localhost/user/recoveryPassword?userEmail=ana@example.com',
+          ),
         ),
       );
 
@@ -228,7 +232,7 @@ void main() {
   });
 
   group('PUT /user/validateRecoveryToken', () {
-    test('troca senha usando userId da URL e token/newPass do JSON', () async {
+    test('troca senha usando userEmail da URL e token/newPass do JSON', () async {
       final service = FakeUserService();
       final controller = UserController(service);
 
@@ -236,7 +240,7 @@ void main() {
         Request(
           'PUT',
           Uri.parse(
-            'http://localhost/user/validateRecoveryToken?userId=user-123',
+            'http://localhost/user/validateRecoveryToken?userEmail=ana@example.com',
           ),
           body: jsonEncode({'token': 123456, 'newPass': 'nova-senha-segura'}),
         ),
@@ -244,7 +248,7 @@ void main() {
 
       expect(response.statusCode, 200);
       expect(service.validationCalls, 1);
-      expect(service.validationUserId, 'user-123');
+      expect(service.validationUserEmail, 'ana@example.com');
       expect(service.validationToken, 123456);
       expect(service.validationNewPass, 'nova-senha-segura');
       final body =
@@ -275,24 +279,20 @@ void main() {
               Request(
                 'PUT',
                 Uri.parse(
-                  'http://localhost/user/validateRecoveryToken?userId=user-123',
+                  'http://localhost/user/validateRecoveryToken?userEmail=ana@example.com',
                 ),
                 body: jsonEncode({'token': 123456}),
               ),
             );
-        final invalidFormatResponse = await controller
-            .validationTokenRecoveryPass(
-              Request(
-                'PUT',
-                Uri.parse(
-                  'http://localhost/user/validateRecoveryToken?userId=user-123',
-                ),
-                body: jsonEncode({
-                  'token': 12345,
-                  'newPass': 'nova-senha-segura',
-                }),
-              ),
-            );
+        final invalidFormatResponse = await controller.validationTokenRecoveryPass(
+          Request(
+            'PUT',
+            Uri.parse(
+              'http://localhost/user/validateRecoveryToken?userEmail=ana@example.com',
+            ),
+            body: jsonEncode({'token': 12345, 'newPass': 'nova-senha-segura'}),
+          ),
+        );
 
         expect(missingQueryResponse.statusCode, 400);
         expect(missingBodyDataResponse.statusCode, 400);
@@ -310,7 +310,7 @@ void main() {
         Request(
           'PUT',
           Uri.parse(
-            'http://localhost/user/validateRecoveryToken?userId=user-123',
+            'http://localhost/user/validateRecoveryToken?userEmail=ana@example.com',
           ),
           body: jsonEncode({'token': 123456, 'newPass': 'nova-senha-segura'}),
         ),
@@ -328,7 +328,7 @@ void main() {
         Request(
           'PUT',
           Uri.parse(
-            'http://localhost/user/validateRecoveryToken?userId=user-123',
+            'http://localhost/user/validateRecoveryToken?userEmail=ana@example.com',
           ),
           body: jsonEncode({'token': 123456, 'newPass': 'nova-senha-segura'}),
         ),
